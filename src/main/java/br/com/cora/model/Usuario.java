@@ -1,4 +1,3 @@
-
 package br.com.cora.model;
 
 public class Usuario {
@@ -7,12 +6,11 @@ public class Usuario {
     private String nome;
     private String email;
     private String telefone;
+    private String senhaHash;
 
-    // Construtor vazio
     public Usuario() {
     }
 
-    // Construtor completo
     public Usuario(Integer idUsuario, String nome, String email, String telefone) {
         this.idUsuario = idUsuario;
         this.nome = nome;
@@ -20,7 +18,6 @@ public class Usuario {
         this.telefone = telefone;
     }
 
-    // Getters e Setters
     public Integer getIdUsuario() {
         return idUsuario;
     }
@@ -51,5 +48,13 @@ public class Usuario {
 
     public void setTelefone(String telefone) {
         this.telefone = telefone;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
+    }
+
+    public void setSenhaHash(String senhaHash) {
+        this.senhaHash = senhaHash;
     }
 }

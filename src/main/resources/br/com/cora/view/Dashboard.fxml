@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.com.cora.controller.DashboardController"
+            stylesheets="@../css/cora.css">
+
+    <left>
+        <VBox prefWidth="230" spacing="28" styleClass="dashboard-sidebar">
+            <padding>
+                <Insets top="35" right="25" bottom="30" left="25"/>
+            </padding>
+
+            <Label text="CORA" styleClass="dashboard-logo"/>
+
+            <VBox spacing="18">
+                <Label text="VISÃO GERAL" styleClass="menu-ativo"/>
+                <Label text="Clientes" styleClass="menu-item"/>
+                <Label text="Agendamentos" styleClass="menu-item"/>
+                <Label text="Procedimentos" styleClass="menu-item"/>
+                <Label text="Pagamentos" styleClass="menu-item"/>
+            </VBox>
+
+            <VBox VBox.vgrow="ALWAYS"/>
+
+            <Label text="CENTRAL DE GESTÃO" styleClass="dashboard-rodape"/>
+        </VBox>
+    </left>
+
+    <center>
+        <VBox spacing="25" styleClass="dashboard-conteudo">
+            <padding>
+                <Insets top="45" right="45" bottom="40" left="45"/>
+            </padding>
+
+            <VBox spacing="8">
+                <Label text="PAINEL PRINCIPAL" styleClass="dashboard-legenda"/>
+                <Label text="Visão geral" styleClass="dashboard-titulo"/>
+                <Label text="Bem-vinda ao CORA." styleClass="dashboard-descricao"/>
+            </VBox>
+
+            <VBox spacing="8" styleClass="card-boas-vindas">
+                <Label text="Acesso realizado com sucesso."
+                       styleClass="card-titulo"/>
+                <Label text="Olá, " styleClass="dashboard-descricao"/>
+                <Label fx:id="nomeUsuario"
+                       text="Usuário"
+                       styleClass="nome-usuario"/>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

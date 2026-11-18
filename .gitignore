@@ -5,3 +5,6 @@
 
 # Dados locais de conexão com o banco
 src/main/resources/database/db.properties
+
+# Backups locais do banco de dados
+*.dump
