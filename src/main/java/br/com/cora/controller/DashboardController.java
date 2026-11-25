@@ -22,7 +22,6 @@ import javafx.scene.layout.VBox;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
@@ -191,7 +190,7 @@ public class DashboardController {
      * - "hoje": agendamentos do dia corrente que não estão cancelados;
      * - "pendentes": status PENDENTE;
      * - "cancelados": status CANCELADO;
-     * - "próximos": futuros (data/horario após agora) e ainda não concluídos
+     * - "próximos": hoje inteiro + datas futuras, ainda não concluídos
      *   (exclui CANCELADO, REALIZADO e FALTA), limitado a 5.
      * As contagens usam Streams (filter + count) — bom exemplo de API funcional
      * sobre a lista de objetos vinda do DAO.
@@ -221,7 +220,6 @@ public class DashboardController {
             }
 
             LocalDate hoje = LocalDate.now();
-            LocalTime agora = LocalTime.now();
 
             long quantidadeHoje = agendamentos.stream()
                     .filter(a -> a.getData().equals(hoje))
@@ -242,9 +240,11 @@ public class DashboardController {
 
             List<Agendamento> proximos = agendamentos.stream()
                     .filter(a -> {
-                        boolean futuro = a.getData().isAfter(hoje)
-                                || (a.getData().equals(hoje)
-                                && a.getHorario().isAfter(agora));
+                        // "Próximos" = hoje inteiro OU datas futuras. O horário
+                        // do dia não é considerado: um atendimento de hoje que
+                        // já passou continua sendo "de hoje" e aparece na lista
+                        // (relevante para a demonstração à noite/ fim do dia).
+                        boolean futuro = !a.getData().isBefore(hoje);
 
                         boolean statusValido =
                                 !"CANCELADO".equals(a.getStatus())
