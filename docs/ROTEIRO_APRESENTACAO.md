@@ -203,7 +203,13 @@ src/main/resources
 
 ## Demonstração prática (roteiro de telas)
 
-> Pré-requisito: banco `cora_java` criado com `schema.sql`, aplicação iniciada com `mvn javafx:run`, e ao menos um usuário com senha definida (use `ConfigurarSenhasIniciais` ou cadastre via script SQL + `data.sql`, se existir).
+> Pré-requisito: banco `cora_java` criado com `schema.sql` e populado com `data.sql`, aplicação iniciada com `mvn javafx:run`.
+>
+> **Login de demonstração:** `ana.paula@cora.com` / senha `Cora@2025` (dados do `data.sql`; hash BCrypt real — autenticação via tela confirmada).
+>
+> Dados que estarão no banco: 3 clientes (Bruno Almeida, Carla Mendes, Diego Souza) e 6 agendamentos (2 hoje — um CONFIRMADO às 09:00 e um PENDENTE às 14:30 —, 3 futuros PENDENTE, 1 REALIZADO e 1 CANCELADO passados).
+>
+> Roteiro de teste manual da interface: ver `docs/TESTE_INTERFACE.md`.
 
 1. **Login** — abrir a aplicação; informar e-mail e senha corretos → Dashboard. Repetir com senha errada → "E-mail ou senha inválidos." _(RF01)_
 2. **Dashboard** — conferir os três indicadores e a tabela dos 5 próximos. Clicar em **Clientes**.

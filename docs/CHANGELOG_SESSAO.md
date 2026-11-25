@@ -32,3 +32,10 @@ Todas as classes principais ganharam comentários explicando responsabilidade, m
 - `mvn clean test`: **BUILD SUCCESS** — 2 testes, 0 falhas (incluindo o teste de integração com o PostgreSQL real).
 - `git diff --check`: limpo.
 - Nenhuma lógica, consulta SQL, dependência ou interface foi alterada.
+
+## 6. Dados iniciais (commit `a59db81`)
+
+- **`src/main/resources/database/data.sql`** (novo) — script DML para demonstração: 1 usuário, 3 clientes e 6 agendamentos com datas relativas (hoje, futuros e passados), cobrindo os 5 status.
+- Credenciais de login para a demonstração: **ana.paula@cora.com / Cora@2025** (hash BCrypt real, fator 12 — gerado com a mesma biblioteca do projeto).
+- Re-executável via `TRUNCATE ... RESTART IDENTITY CASCADE` (zera as sequências de id; com `DELETE` simples as FKs quebrariam, pois os ids continuariam de onde pararam).
+- Validado de verdade: script aplicado no banco, login conferido via `UsuarioDAO.autenticar()` e `mvn clean test` passando.
