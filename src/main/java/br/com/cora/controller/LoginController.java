@@ -15,6 +15,19 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 
+/**
+ * Controller da tela de login (Login.fxml).
+ * <p>
+ * O FXML declara fx:controller="br.com.cora.controller.LoginController" e
+ * cada campo tem um fx:id (campoUsuario, campoSenha, mensagem) que o FXMLLoader
+ * injeta nos atributos @FXML — é assim que o JavaFX conecta o XML à classe.
+ * O método entrar() é ligado ao botão via onAction no FXML.
+ * <p>
+ * Fluxo do login: lê os campos → valida localmente → chama UsuarioDAO.autenticar()
+ * (que usa BCrypt) → em caso de sucesso troca a Scene do Stage para o Dashboard
+ * e passa o objeto Usuario autenticado ao novo controller — é assim que o
+ * "usuário logado" circula pela aplicação.
+ */
 public class LoginController {
 
     @FXML
@@ -41,6 +54,8 @@ public class LoginController {
 
         try {
 
+            // Autenticação no banco (BCrypt dentro do UsuarioDAO).
+            // Qualquer falha de SQL/conexão cai no catch abaixo.
             UsuarioDAO dao = new UsuarioDAO();
             Usuario usuario = dao.autenticar(email, senha);
 
@@ -65,6 +80,9 @@ public class LoginController {
 
         } catch (SQLException | IOException e) {
 
+            // Tratamento de exceção VERIFICADA: SQLException (banco) e IOException
+            // (db.properties) podem ocorrer em autenticar(). A mensagem ao usuário
+            // é genérica e amigável; o stack trace fica no console para depuração.
             e.printStackTrace();
             mensagem.setText(
                 "Não foi possível realizar o acesso. Verifique a conexão."

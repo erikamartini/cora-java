@@ -7,6 +7,18 @@ import java.util.Arrays;
 
 import br.com.cora.dao.UsuarioDAO;
 
+/**
+ * Utilitário de linha de comando (não faz parte da interface gráfica) para
+ * definir/redefinir senhas dos usuários já cadastrados no banco.
+ * <p>
+ * Usa System.console() (só funciona em terminal real — no IDE pode devolver
+ * null, e o programa avisa e sai). readPassword() não ecoa os caracteres.
+ * Demonstra três conceitos:
+ * - Arrays.fill(senha, '\0') no finally: zero a memória da senha após o uso
+ *   (higiene de segurança, já que String ficaria no pool até o GC);
+ * - laço while até a senha e a confirmação coincidirem;
+ * - delega a criptografia e o UPDATE ao UsuarioDAO.definirSenha().
+ */
 public class ConfigurarSenhasIniciais {
 
     public static void main(String[] args) throws SQLException, IOException {

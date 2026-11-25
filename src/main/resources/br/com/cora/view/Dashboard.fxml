@@ -1,8 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21"
@@ -19,11 +24,20 @@
             <Label text="CORA" styleClass="dashboard-logo"/>
 
             <VBox spacing="18">
-                <Label text="VISÃO GERAL" styleClass="menu-ativo"/>
-                <Label text="Clientes" styleClass="menu-item"/>
-                <Label text="Agendamentos" styleClass="menu-item"/>
-                <Label text="Procedimentos" styleClass="menu-item"/>
-                <Label text="Pagamentos" styleClass="menu-item"/>
+                <Button text="VISÃO GERAL"
+                        onAction="#abrirDashboard"
+                        styleClass="menu-ativo"
+                        maxWidth="Infinity"/>
+
+                <Button text="Clientes"
+                        onAction="#abrirClientes"
+                        styleClass="menu-botao"
+                        maxWidth="Infinity"/>
+
+                <Button text="Agendamentos"
+                        onAction="#abrirAgendamentos"
+                        styleClass="menu-botao"
+                        maxWidth="Infinity"/>
             </VBox>
 
             <VBox VBox.vgrow="ALWAYS"/>
@@ -33,26 +47,97 @@
     </left>
 
     <center>
-        <VBox spacing="25" styleClass="dashboard-conteudo">
-            <padding>
-                <Insets top="45" right="45" bottom="40" left="45"/>
-            </padding>
+        <StackPane fx:id="conteudoCentral">
+            <VBox fx:id="painelInicial"
+                  spacing="20"
+                  styleClass="dashboard-conteudo">
+                <padding>
+                    <Insets top="28" right="28" bottom="24" left="28"/>
+                </padding>
 
-            <VBox spacing="8">
-                <Label text="PAINEL PRINCIPAL" styleClass="dashboard-legenda"/>
-                <Label text="Visão geral" styleClass="dashboard-titulo"/>
-                <Label text="Bem-vinda ao CORA." styleClass="dashboard-descricao"/>
-            </VBox>
+                <VBox spacing="6">
+                    <Label text="PAINEL PRINCIPAL"
+                           styleClass="dashboard-legenda"/>
+                    <Label text="Visão geral"
+                           styleClass="dashboard-titulo"/>
+                    <HBox spacing="5">
+                        <Label text="Olá," styleClass="dashboard-descricao"/>
+                        <Label fx:id="nomeUsuario"
+                               text="Usuário"
+                               styleClass="dashboard-nome-inline"/>
+                    </HBox>
+                </VBox>
 
-            <VBox spacing="8" styleClass="card-boas-vindas">
-                <Label text="Acesso realizado com sucesso."
-                       styleClass="card-titulo"/>
-                <Label text="Olá, " styleClass="dashboard-descricao"/>
-                <Label fx:id="nomeUsuario"
-                       text="Usuário"
-                       styleClass="nome-usuario"/>
+                <HBox spacing="12" styleClass="dashboard-indicadores">
+                    <VBox spacing="8"
+                          styleClass="dashboard-card dashboard-card-destaque"
+                          HBox.hgrow="ALWAYS">
+                        <Label text="AGENDAMENTOS DE HOJE"
+                               styleClass="dashboard-card-legenda"/>
+                        <Label fx:id="totalHoje"
+                               text="0"
+                               styleClass="dashboard-card-numero"/>
+                    </VBox>
+
+                    <VBox spacing="8"
+                          styleClass="dashboard-card"
+                          HBox.hgrow="ALWAYS">
+                        <Label text="PENDENTES"
+                               styleClass="dashboard-card-legenda"/>
+                        <Label fx:id="totalPendentes"
+                               text="0"
+                               styleClass="dashboard-card-numero"/>
+                    </VBox>
+
+                    <VBox spacing="8"
+                          styleClass="dashboard-card"
+                          HBox.hgrow="ALWAYS">
+                        <Label text="CANCELADOS"
+                               styleClass="dashboard-card-legenda"/>
+                        <Label fx:id="totalCancelados"
+                               text="0"
+                               styleClass="dashboard-card-numero"/>
+                    </VBox>
+                </HBox>
+
+                <VBox spacing="10" styleClass="dashboard-proximos">
+                    <VBox spacing="4">
+                        <Label text="AGENDA"
+                               styleClass="dashboard-legenda"/>
+                        <Label text="Próximos atendimentos"
+                               styleClass="dashboard-secao-titulo"/>
+                    </VBox>
+
+                    <TableView fx:id="tabelaProximos"
+                               prefHeight="270"
+                               minHeight="220"
+                               styleClass="dashboard-tabela">
+                        <placeholder>
+                            <Label text="Nenhum atendimento futuro encontrado."
+                                   styleClass="dashboard-vazio"/>
+                        </placeholder>
+
+                        <columns>
+                            <TableColumn fx:id="colunaDataProximo"
+                                         text="Data"
+                                         prefWidth="90"/>
+                            <TableColumn fx:id="colunaHorarioProximo"
+                                         text="Horário"
+                                         prefWidth="75"/>
+                            <TableColumn fx:id="colunaClienteProximo"
+                                         text="Cliente"
+                                         prefWidth="135"/>
+                            <TableColumn fx:id="colunaDescricaoProximo"
+                                         text="Descrição"
+                                         prefWidth="180"/>
+                            <TableColumn fx:id="colunaStatusProximo"
+                                         text="Status"
+                                         prefWidth="95"/>
+                        </columns>
+                    </TableView>
+                </VBox>
             </VBox>
-        </VBox>
+        </StackPane>
     </center>
 
 </BorderPane>

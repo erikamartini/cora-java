@@ -153,3 +153,298 @@
     -fx-font-weight: bold;
     -fx-text-fill: #141110;
 }
+/* NAVEGACAO DO DASHBOARD */
+
+.menu-ativo,
+.menu-botao {
+    -fx-background-color: transparent;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 8px 0 8px 0;
+    -fx-cursor: hand;
+    -fx-font-size: 13px;
+}
+
+.menu-ativo {
+    -fx-font-weight: bold;
+    -fx-text-fill: #B08D57;
+}
+
+.menu-botao {
+    -fx-text-fill: #E0D2CE;
+}
+
+.menu-botao:hover {
+    -fx-text-fill: #FFFFFF;
+}
+
+/* TELA DE CLIENTES */
+
+.clientes-formulario {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 8px;
+    -fx-padding: 18px;
+}
+
+.clientes-subtitulo {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 19px;
+    -fx-text-fill: #5C0F1A;
+}
+
+.botao-secundario {
+    -fx-background-color: #E8E1D9;
+    -fx-text-fill: #292321;
+    -fx-padding: 10px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.botao-secundario:hover {
+    -fx-background-color: #D8D0C8;
+}
+
+.botao-excluir {
+    -fx-background-color: #F2E5E3;
+    -fx-text-fill: #8B2635;
+    -fx-padding: 10px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.botao-excluir:hover {
+    -fx-background-color: #E8D0CD;
+}
+
+.table-view {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.table-view .column-header {
+    -fx-background-color: #EDE7E0;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #5C0F1A;
+    -fx-font-weight: bold;
+    -fx-font-size: 11px;
+}
+
+.table-view .table-cell {
+    -fx-padding: 10px 7px;
+    -fx-font-size: 11px;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #E8DAD8;
+    -fx-text-background-color: #141110;
+}
+
+.campo-observacoes {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #D8D0C8;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-font-size: 12px;
+}
+
+.campo-observacoes:focused {
+    -fx-border-color: #5C0F1A;
+}
+
+/* TELA DE AGENDAMENTOS */
+
+.agendamentos-formulario {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 10px;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 10px;
+    -fx-padding: 16px;
+    -fx-effect: dropshadow(gaussian, rgba(20, 17, 16, 0.05), 10, 0, 0, 2);
+}
+
+.agendamentos-formulario .clientes-subtitulo {
+    -fx-font-size: 17px;
+    -fx-padding: 0 0 5px 0;
+}
+
+.agendamentos-formulario .campo {
+    -fx-padding: 10px;
+    -fx-font-size: 12px;
+}
+
+.agendamentos-formulario .rotulo {
+    -fx-padding: 3px 0 0 0;
+}
+
+.agendamentos-formulario .botao-entrar {
+    -fx-padding: 12px;
+    -fx-font-size: 12px;
+}
+
+.agendamentos-tabela {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 8px;
+    -fx-padding: 3px;
+}
+
+.agendamentos-tabela .column-header-background {
+    -fx-background-color: #EDE7E0;
+    -fx-background-radius: 7px 7px 0 0;
+}
+
+.agendamentos-tabela .column-header {
+    -fx-background-color: transparent;
+    -fx-size: 38px;
+}
+
+.agendamentos-tabela .column-header .label {
+    -fx-text-fill: #5C0F1A;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.agendamentos-tabela .table-cell {
+    -fx-padding: 11px 6px;
+    -fx-font-size: 10px;
+    -fx-text-fill: #292321;
+    -fx-border-color: transparent transparent #F0EBE6 transparent;
+}
+
+.agendamentos-tabela .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-cell-size: 39px;
+}
+
+.agendamentos-tabela .table-row-cell:odd {
+    -fx-background-color: #FCFAF8;
+}
+
+.agendamentos-tabela .table-row-cell:hover {
+    -fx-background-color: #F5EFEB;
+}
+
+.agendamentos-tabela .table-row-cell:selected {
+    -fx-background-color: #E8DAD8;
+    -fx-text-background-color: #141110;
+}
+
+.agendamentos-tabela .placeholder .label {
+    -fx-text-fill: #77716D;
+    -fx-font-size: 12px;
+}
+
+.agendamentos-formulario .date-picker,
+.agendamentos-formulario .combo-box {
+    -fx-background-radius: 5px;
+}
+
+.agendamentos-formulario .date-picker .arrow-button,
+.agendamentos-formulario .combo-box .arrow-button {
+    -fx-background-color: #F2EFEA;
+}
+
+/* VISAO GERAL - PAINEL */
+
+.dashboard-nome-inline {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C0F1A;
+}
+
+.dashboard-indicadores {
+    -fx-alignment: CENTER;
+}
+
+.dashboard-card {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 8px;
+    -fx-padding: 15px;
+    -fx-min-height: 92px;
+}
+
+.dashboard-card-destaque {
+    -fx-border-color: #B08D57;
+}
+
+.dashboard-card-legenda {
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #77716D;
+}
+
+.dashboard-card-numero {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C0F1A;
+}
+
+.dashboard-secao-titulo {
+    -fx-font-family: "Georgia";
+    -fx-font-size: 21px;
+    -fx-text-fill: #141110;
+}
+
+.dashboard-tabela {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 8px;
+    -fx-border-color: #E4DCD4;
+    -fx-border-radius: 8px;
+    -fx-padding: 3px;
+}
+
+.dashboard-tabela .column-header-background {
+    -fx-background-color: #EDE7E0;
+}
+
+.dashboard-tabela .column-header {
+    -fx-background-color: transparent;
+    -fx-size: 36px;
+}
+
+.dashboard-tabela .column-header .label {
+    -fx-text-fill: #5C0F1A;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.dashboard-tabela .table-cell {
+    -fx-padding: 9px 6px;
+    -fx-font-size: 10px;
+    -fx-text-fill: #292321;
+    -fx-border-color: transparent transparent #F0EBE6 transparent;
+}
+
+.dashboard-tabela .table-row-cell {
+    -fx-background-color: #FFFFFF;
+    -fx-cell-size: 35px;
+}
+
+.dashboard-tabela .table-row-cell:odd {
+    -fx-background-color: #FCFAF8;
+}
+
+.dashboard-tabela .table-row-cell:hover {
+    -fx-background-color: #F5EFEB;
+}
+
+.dashboard-tabela .table-row-cell:selected {
+    -fx-background-color: #E8DAD8;
+    -fx-text-background-color: #141110;
+}
+
+.dashboard-vazio {
+    -fx-font-size: 11px;
+    -fx-text-fill: #77716D;
+}

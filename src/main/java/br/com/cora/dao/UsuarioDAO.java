@@ -13,9 +13,30 @@ import org.mindrot.jbcrypt.BCrypt;
 import br.com.cora.database.Conexao;
 import br.com.cora.model.Usuario;
 
+/**
+ * DAO do Usuario: acesso ao banco para cadastro, consulta, atualização,
+ * exclusão e — o mais importante — AUTENTICAÇÃO.
+ * <p>
+ * Segurança de senhas (regra RB05): nenhuma senha em texto puro toca o banco.
+ * Tudo passa por BCrypt:
+ * - na gravação: BCrypt.hashpw(senha, gensalt(12)) gera um hash com "salt"
+ *   embutido (fator de custo 12 = 2^12 iterações internas);
+ * - na verificação: BCrypt.checkpw(senhaDigitada, hashDoBanco) recalcula
+ *   e compara em tempo constante. Mesmo que duas pessoas tenham a mesma senha,
+ *   os hashes são diferentes (salt aleatório), o que derrotaria tabelas de rainbow.
+ * <p>
+ * O DAO lança IllegalArgumentException (exceção NÃO verificada) quando a
+ * senha não atende à política — decisão de design: erro de validação de
+ * entrada é culpa do chamador, não falha de ambiente, então não precisa
+ * ser declarado no throws.
+ */
 public class UsuarioDAO {
 
-    // CADASTRAR USUARIO
+    /**
+     * Insere um usuário já com o hash da senha preenchido.
+     * Método interno: é chamado por inserirComSenha após o hash ser criado.
+     * Se o objeto chegar sem hash, a validação falha — nunca gravamos senha vazia.
+     */
     public void inserir(Usuario usuario) throws SQLException, IOException {
 
         if (usuario.getSenhaHash() == null || usuario.getSenhaHash().isBlank()) {
@@ -39,7 +60,11 @@ public class UsuarioDAO {
         }
     }
 
-    // CADASTRAR USUARIO COM SENHA
+    /**
+     * Fluxo completo de cadastro com senha: valida a política (mín. 8 chars),
+     * gera o hash BCrypt, anexa o hash ao objeto e delega o INSERT ao inserir().
+     * É o método que a aplicação (e o teste de integração) realmente usa.
+     */
     public void inserirComSenha(Usuario usuario, String senha)
             throws SQLException, IOException {
 
@@ -51,7 +76,10 @@ public class UsuarioDAO {
         inserir(usuario);
     }
 
-    // LISTAR TODOS OS USUARIOS
+    /**
+     * Lista usuários SEM a coluna senha_hash (o SELECT não a traz). Um detalhe
+     * de segurança: o hash não circula pela memória da aplicação sem necessidade.
+     */
     public List<Usuario> listarTodos() throws SQLException, IOException {
 
         String sql = "SELECT id_usuario, nome, email, telefone "
@@ -79,7 +107,10 @@ public class UsuarioDAO {
         return usuarios;
     }
 
-    // ATUALIZAR DADOS DO USUARIO
+    /**
+     * Atualiza apenas os dados de perfil (nome, email, telefone) — nunca a
+     * senha, que tem seu próprio fluxo em definirSenha().
+     */
     public boolean atualizar(Usuario usuario)
             throws SQLException, IOException {
 
@@ -114,7 +145,11 @@ public class UsuarioDAO {
         }
     }
 
-    // DEFINIR OU REDEFINIR SENHA
+    /**
+     * Redefine a senha de um usuário: valida a política, gera novo hash BCrypt
+     * e grava apenas a coluna senha_hash. Usado pelo utilitário
+     * ConfigurarSenhasIniciais (console) na primeira configuração do sistema.
+     */
     public boolean definirSenha(int idUsuario, String senha)
             throws SQLException, IOException {
 
@@ -135,7 +170,15 @@ public class UsuarioDAO {
         }
     }
 
-    // AUTENTICAR USUARIO
+    /**
+     * Autenticação (RF01/RB05): busca o usuário pelo e-mail, recupera o hash
+     * do banco e usa BCrypt.checkpw para comparar a senha digitada com o hash.
+     * <p>
+     * Ponto de segurança: em caso de falha o método devolve null SEM dizer
+     * se o problema foi o e-mail ou a senha — mensagem genérica
+     * "E-mail ou senha inválidos" na tela, o que evita revelar quais e-mails
+     * existem no sistema (user enumeration).
+     */
     public Usuario autenticar(String email, String senha)
             throws SQLException, IOException {
 
@@ -175,7 +218,10 @@ public class UsuarioDAO {
         return null;
     }
 
-    // VALIDAR SENHA
+    /**
+     * Política de senha (mínimo 8 caracteres). Lança IllegalArgumentException
+     * — unchecked — porque é erro de uso da API, não falha de runtime.
+     */
     private void validarSenha(String senha) {
 
         if (senha == null || senha.length() < 8) {

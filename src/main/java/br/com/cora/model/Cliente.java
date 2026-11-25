@@ -1,4 +1,24 @@
 
+/**
+ * Representa um cliente atendido pelo profissional (entidade "cliente" no PostgreSQL).
+ * <p>
+ * Todo cliente pertence a exatamente um Usuario (coluna id_usuario). Isso é o
+ * relacionamento 1:N Usuario → Cliente e, no objeto Java, o vínculo é
+ * representado apenas pelo identificador (idUsuario), e não por uma referência
+ * a um objeto Usuario — é a forma mais comum de mapear FK em um POJO.
+ * <p>
+ * Correspondência com a tabela "cliente":
+ * <ul>
+ *   <li>idCliente   → id_cliente (PK, gerada pelo banco)</li>
+ *   <li>nome        → nome (obrigatório no banco)</li>
+ *   <li>telefone    → telefone</li>
+ *   <li>email       → email</li>
+ *   <li>observacoes → observacoes (TEXT, campo livre)</li>
+ *   <li>idUsuario   → id_usuario (FK para usuario.id_usuario)</li>
+ * </ul>
+ * Os campos opcionais (telefone, email, observacoes) recebem null quando não
+ * preenchidos — o DAO grava null e o banco guarda NULL na coluna.
+ */
 package br.com.cora.model;
 
 public class Cliente {
@@ -10,11 +30,17 @@ public class Cliente {
     private String observacoes;
     private Integer idUsuario;
 
-    // Construtor vazio
+    /**
+     * Construtor vazio, usado quando o objeto é preenchido campo a campo
+     * (por exemplo na tela de cadastro antes de gravar).
+     */
     public Cliente() {
     }
 
-    // Construtor completo
+    /**
+     * Construtor completo, usado pelos DAOs ao converter ResultSet em objeto.
+     * A ordem dos parâmetros segue exatamente a ordem das colunas no SELECT.
+     */
     public Cliente(Integer idCliente, String nome, String telefone,
                    String email, String observacoes, Integer idUsuario) {
 

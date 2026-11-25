@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.com.cora.controller.ClientesController"
+      spacing="22"
+      styleClass="dashboard-conteudo">
+
+    <padding>
+        <Insets top="35" right="35" bottom="30" left="35"/>
+    </padding>
+
+    <VBox spacing="7">
+        <Label text="GESTÃO DE CLIENTES"
+               styleClass="dashboard-legenda"/>
+
+        <Label text="Clientes"
+               styleClass="dashboard-titulo"/>
+
+        <Label text="Cadastre e organize os dados dos seus clientes."
+               styleClass="dashboard-descricao"/>
+    </VBox>
+
+    <HBox spacing="22" VBox.vgrow="ALWAYS">
+
+        <VBox spacing="12"
+              prefWidth="260"
+              minWidth="230"
+              styleClass="clientes-formulario">
+
+            <Label text="Dados do cliente"
+                   styleClass="clientes-subtitulo"/>
+
+            <Label text="Nome *" styleClass="rotulo"/>
+            <TextField fx:id="campoNome"
+                       promptText="Nome completo"
+                       styleClass="campo"/>
+
+            <Label text="Telefone" styleClass="rotulo"/>
+            <TextField fx:id="campoTelefone"
+                       promptText="(00) 00000-0000"
+                       styleClass="campo"/>
+
+            <Label text="E-mail" styleClass="rotulo"/>
+            <TextField fx:id="campoEmail"
+                       promptText="cliente@email.com"
+                       styleClass="campo"/>
+
+            <Label text="Observações" styleClass="rotulo"/>
+            <TextArea fx:id="campoObservacoes"
+                      promptText="Informações adicionais..."
+                      prefRowCount="4"
+                      wrapText="true"
+                      styleClass="campo-observacoes"/>
+
+            <Button text="Salvar cliente"
+                    onAction="#salvar"
+                    maxWidth="Infinity"
+                    styleClass="botao-entrar"/>
+
+            <HBox spacing="8">
+                <Button text="Limpar seleção"
+                        onAction="#limpar"
+                        maxWidth="Infinity"
+                        styleClass="botao-secundario"
+                        HBox.hgrow="ALWAYS"/>
+
+                <Button text="Excluir"
+                        onAction="#excluir"
+                        maxWidth="Infinity"
+                        styleClass="botao-excluir"
+                        HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <Label fx:id="mensagem"
+                   text="Preencha os dados para cadastrar."
+                   wrapText="true"
+                   styleClass="mensagem"/>
+        </VBox>
+
+        <VBox spacing="12" HBox.hgrow="ALWAYS">
+
+            <Label text="Clientes cadastrados"
+                   styleClass="clientes-subtitulo"/>
+
+            <TableView fx:id="tabelaClientes"
+                       VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label text="Nenhum cliente cadastrado."/>
+                </placeholder>
+
+                <columns>
+                    <TableColumn fx:id="colunaId"
+                                 text="ID"
+                                 prefWidth="45"/>
+
+                    <TableColumn fx:id="colunaNome"
+                                 text="Nome"
+                                 prefWidth="150"/>
+
+                    <TableColumn fx:id="colunaTelefone"
+                                 text="Telefone"
+                                 prefWidth="110"/>
+
+                    <TableColumn fx:id="colunaEmail"
+                                 text="E-mail"
+                                 prefWidth="150"/>
+                </columns>
+            </TableView>
+
+            <Label text="Selecione um cliente na tabela para editar seus dados."
+                   wrapText="true"
+                   styleClass="dashboard-descricao"/>
+        </VBox>
+
+    </HBox>
+
+</VBox>

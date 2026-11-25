@@ -12,30 +12,64 @@ import org.junit.Test;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 import static org.junit.Assert.*;
 
+/**
+ * Teste de INTEGRAÇÃO do CRUD completo com o PostgreSQL real.
+ * <p>
+ * Diferente de um teste unitário (que isola uma classe com mocks), este teste
+ * exercita a pilha inteira — DAOs + JDBC + banco + regras de FK — sem nenhum mock.
+ * Ele exige que o banco cora_java exista e esteja acessível com as credenciais
+ * de db.properties; sem isso o teste falha por SQLException.
+ * <p>
+ * O que ele prova, na ordem:
+ * 1. Cadastro de usuário com senha BCrypt (inserirComSenha);
+ * 2. Atualização e releitura de usuário;
+ * 3. Segundo usuário (para testar isolamento);
+ * 4. Cadastro de cliente do primeiro usuário;
+ * 5. ISOLAMENTO: o segundo usuário não vê, não altera e não exclui o cliente alheio;
+ * 6. O dono consegue atualizar o próprio cliente;
+ * 7. Cadastro de agendamento;
+ * 8. O banco REJEITA (SQLException, SQLState 23503) agendar um cliente de outro
+ *    usuário — prova da FK composta;
+ * 9. Isolamento em agendamentos (ver/alterar/excluir);
+ * 10. Proprietário atualiza e exclui agendamento, cliente e usuários;
+ * 11. finally: limpeza garantida — mesmo que um assert falhe no meio, os
+ *     registros de teste são removidos do banco (não suja dados de teste).
+ * <p>
+ * JUnit 4 (org.junit.Test + Assert.*). E-mails usam nanoTime como sufixo para
+ * não colidir com o UNIQUE de email em execuções repetidas.
+ */
 public class CrudIntegracaoTest {
 
+    /**
+     * Cenário único e longo que simula a vida real de dois usuários.
+     * Os blocos try/finally garantem limpeza; os asserts assertTrue/assertFalse/
+     * assertEquals assertNotNull/fail cobrem caminho feliz e caminhos de rejeição.
+     */
     @Test
-    public void deveTestarAtualizacaoEExclusaoDosTresDaos() throws Exception {
+    public void deveTestarCrudEIsolamentoDosClientes() throws Exception {
 
         UsuarioDAO usuarioDAO = new UsuarioDAO();
         ClienteDAO clienteDAO = new ClienteDAO();
         AgendamentoDAO agendamentoDAO = new AgendamentoDAO();
 
         Integer idUsuario = null;
+        Integer idOutroUsuario = null;
         Integer idCliente = null;
         Integer idAgendamento = null;
 
         String identificador = String.valueOf(System.nanoTime());
 
         String email = "teste." + identificador + "@cora.com";
+        String emailOutroUsuario = "outro." + identificador + "@cora.com";
         String descricao = "Teste CRUD " + identificador;
 
         try {
 
-            // 1. CADASTRAR USUARIO
+            // 1. CADASTRAR USUARIO PRINCIPAL
             Usuario usuario = new Usuario(
                 null,
                 "Usuario CRUD Teste",
@@ -66,14 +100,34 @@ public class CrudIntegracaoTest {
 
             Usuario usuarioConsultado = usuarioDAO.listarTodos()
                 .stream()
-                .filter(u -> ("atualizado." + identificador + "@cora.com").equals(u.getEmail()))
+                .filter(u -> ("atualizado." + identificador + "@cora.com")
+                    .equals(u.getEmail()))
                 .findFirst()
                 .orElse(null);
 
             assertNotNull(usuarioConsultado);
             assertEquals("Usuario CRUD Atualizado", usuarioConsultado.getNome());
 
-            // 3. CADASTRAR CLIENTE
+            // 3. CADASTRAR SEGUNDO USUARIO
+            Usuario outroUsuario = new Usuario(
+                null,
+                "Segundo Usuario Teste",
+                emailOutroUsuario,
+                "45988887777"
+            );
+
+            usuarioDAO.inserirComSenha(outroUsuario, "SenhaTeste123");
+
+            Usuario outroUsuarioSalvo = usuarioDAO.listarTodos()
+                .stream()
+                .filter(u -> emailOutroUsuario.equals(u.getEmail()))
+                .findFirst()
+                .orElse(null);
+
+            assertNotNull("Segundo usuario nao foi cadastrado.", outroUsuarioSalvo);
+            idOutroUsuario = outroUsuarioSalvo.getIdUsuario();
+
+            // 4. CADASTRAR CLIENTE
             Cliente cliente = new Cliente(
                 null,
                 "Cliente CRUD Teste",
@@ -85,7 +139,7 @@ public class CrudIntegracaoTest {
 
             clienteDAO.inserir(cliente);
 
-            Cliente clienteSalvo = clienteDAO.listarTodos()
+            Cliente clienteSalvo = clienteDAO.listarPorUsuario(idUsuario)
                 .stream()
                 .filter(c -> ("cliente." + identificador + "@cora.com")
                     .equals(c.getEmail()))
@@ -95,7 +149,38 @@ public class CrudIntegracaoTest {
             assertNotNull("Cliente nao foi cadastrado.", clienteSalvo);
             idCliente = clienteSalvo.getIdCliente();
 
-            // 4. ATUALIZAR CLIENTE
+            // 5. TESTAR ISOLAMENTO ENTRE USUARIOS
+            List<Cliente> clientesDoOutroUsuario =
+                clienteDAO.listarPorUsuario(idOutroUsuario);
+
+            final Integer idClienteTeste = idCliente;
+
+            assertTrue(
+                "Um usuario nao deve visualizar clientes de outro usuario.",
+                clientesDoOutroUsuario.stream()
+                    .noneMatch(c -> c.getIdCliente().equals(idClienteTeste))
+            );
+
+            Cliente tentativaAtualizacao = new Cliente(
+                idCliente,
+                "Tentativa de alteracao indevida",
+                "45966660000",
+                "tentativa." + identificador + "@cora.com",
+                "Alteracao nao autorizada",
+                idOutroUsuario
+            );
+
+            assertFalse(
+                "Outro usuario nao deve conseguir atualizar este cliente.",
+                clienteDAO.atualizar(tentativaAtualizacao, idOutroUsuario)
+            );
+
+            assertFalse(
+                "Outro usuario nao deve conseguir excluir este cliente.",
+                clienteDAO.excluir(idCliente, idOutroUsuario)
+            );
+
+            // 6. ATUALIZAR CLIENTE PELO PROPRIETARIO
             Cliente clienteAtualizado = new Cliente(
                 idCliente,
                 "Cliente CRUD Atualizado",
@@ -105,18 +190,19 @@ public class CrudIntegracaoTest {
                 idUsuario
             );
 
-            assertTrue(clienteDAO.atualizar(clienteAtualizado));
+            assertTrue(clienteDAO.atualizar(clienteAtualizado, idUsuario));
 
-            Cliente clienteConsultado = clienteDAO.listarTodos()
+            Cliente clienteConsultado = clienteDAO.listarPorUsuario(idUsuario)
                 .stream()
-                .filter(c -> ("cliente.atualizado." + identificador + "@cora.com").equals(c.getEmail()))
+                .filter(c -> ("cliente.atualizado." + identificador + "@cora.com")
+                    .equals(c.getEmail()))
                 .findFirst()
                 .orElse(null);
 
             assertNotNull(clienteConsultado);
             assertEquals("Cliente CRUD Atualizado", clienteConsultado.getNome());
 
-            // 5. CADASTRAR AGENDAMENTO
+            // 7. CADASTRAR AGENDAMENTO
             Agendamento agendamento = new Agendamento(
                 null,
                 LocalDate.now().plusDays(10),
@@ -127,9 +213,9 @@ public class CrudIntegracaoTest {
                 idCliente
             );
 
-            agendamentoDAO.inserir(agendamento);
+            agendamentoDAO.inserir(agendamento, idUsuario);
 
-            Agendamento agendamentoSalvo = agendamentoDAO.listarTodos()
+            Agendamento agendamentoSalvo = agendamentoDAO.listarPorUsuario(idUsuario)
                 .stream()
                 .filter(a -> descricao.equals(a.getDescricao()))
                 .findFirst()
@@ -138,7 +224,67 @@ public class CrudIntegracaoTest {
             assertNotNull("Agendamento nao foi cadastrado.", agendamentoSalvo);
             idAgendamento = agendamentoSalvo.getIdAgendamento();
 
-            // 6. ATUALIZAR AGENDAMENTO
+            // 8. TESTAR INSERCAO COM CLIENTE DE OUTRO USUARIO
+            Agendamento agendamentoInvalido = new Agendamento(
+                null,
+                LocalDate.now().plusDays(12),
+                LocalTime.of(16, 30),
+                "Tentativa de associacao indevida",
+                "PENDENTE",
+                idOutroUsuario,
+                idCliente
+            );
+
+            // Este bloco valida a FK composta: a inserção DEVE falhar com
+            // SQLState 23503 (foreign_key_violation do PostgreSQL). Se nenhuma
+            // exceção ocorrer, fail() reprova o teste — é o comportamento
+            // esperado sendo testado como "caminho de erro obrigatório".
+            try {
+                agendamentoDAO.inserir(agendamentoInvalido, idOutroUsuario);
+                fail("O banco deveria impedir associar cliente de outro usuario.");
+            } catch (java.sql.SQLException e) {
+                assertEquals(
+                    "A insercao deve ser rejeitada por violacao de chave estrangeira.",
+                    "23503",
+                    e.getSQLState()
+                );
+            }
+            // 8. TESTAR ISOLAMENTO ENTRE USUARIOS
+            List<Agendamento> agendamentosDoOutroUsuario =
+                agendamentoDAO.listarPorUsuario(idOutroUsuario);
+
+            final Integer idAgendamentoTeste = idAgendamento;
+
+            assertTrue(
+                "Um usuario nao deve visualizar agendamentos de outro usuario.",
+                agendamentosDoOutroUsuario.stream()
+                    .noneMatch(a -> a.getIdAgendamento().equals(idAgendamentoTeste))
+            );
+
+            Agendamento tentativaAtualizacaoAgendamento = new Agendamento(
+                idAgendamento,
+                LocalDate.now().plusDays(11),
+                LocalTime.of(17, 0),
+                "Tentativa de alteracao indevida",
+                "CONFIRMADO",
+                idOutroUsuario,
+                idCliente
+            );
+
+            assertFalse(
+                "Outro usuario nao deve conseguir atualizar este agendamento.",
+                agendamentoDAO.atualizar(
+                    tentativaAtualizacaoAgendamento,
+                    idOutroUsuario
+                )
+            );
+
+            assertFalse(
+                "Outro usuario nao deve conseguir excluir este agendamento.",
+                agendamentoDAO.excluir(idAgendamento, idOutroUsuario)
+            );
+
+            // 9. ATUALIZAR AGENDAMENTO PELO PROPRIETARIO
             Agendamento agendamentoAtualizado = new Agendamento(
                 idAgendamento,
                 LocalDate.now().plusDays(12),
@@ -149,9 +295,9 @@ public class CrudIntegracaoTest {
                 idCliente
             );
 
-            assertTrue(agendamentoDAO.atualizar(agendamentoAtualizado));
+            assertTrue(agendamentoDAO.atualizar(agendamentoAtualizado, idUsuario));
 
-            Agendamento agendamentoConsultado = agendamentoDAO.listarTodos()
+            Agendamento agendamentoConsultado = agendamentoDAO.listarPorUsuario(idUsuario)
                 .stream()
                 .filter(a -> (descricao + " atualizado").equals(a.getDescricao()))
                 .findFirst()
@@ -159,33 +305,46 @@ public class CrudIntegracaoTest {
 
             assertNotNull(agendamentoConsultado);
             assertEquals("CONFIRMADO", agendamentoConsultado.getStatus());
-            assertEquals(descricao + " atualizado",
-                agendamentoConsultado.getDescricao());
+            assertEquals(
+                descricao + " atualizado",
+                agendamentoConsultado.getDescricao()
+            );
 
-            // 7. EXCLUIR AGENDAMENTO
-            assertTrue(agendamentoDAO.excluir(idAgendamento));
-            assertFalse(agendamentoDAO.excluir(idAgendamento));
+            // 9. EXCLUIR AGENDAMENTO
+            assertTrue(agendamentoDAO.excluir(idAgendamento, idUsuario));
+            assertFalse(agendamentoDAO.excluir(idAgendamento, idUsuario));
             idAgendamento = null;
 
-            // 8. EXCLUIR CLIENTE
-            assertTrue(clienteDAO.excluir(idCliente));
-            assertFalse(clienteDAO.excluir(idCliente));
+            // 10. EXCLUIR CLIENTE PELO PROPRIETARIO
+            assertTrue(clienteDAO.excluir(idCliente, idUsuario));
+            assertFalse(clienteDAO.excluir(idCliente, idUsuario));
             idCliente = null;
 
-            // 9. EXCLUIR USUARIO
+            // 11. EXCLUIR USUARIOS
+            assertTrue(usuarioDAO.excluir(idOutroUsuario));
+            assertFalse(usuarioDAO.excluir(idOutroUsuario));
+            idOutroUsuario = null;
+
             assertTrue(usuarioDAO.excluir(idUsuario));
             assertFalse(usuarioDAO.excluir(idUsuario));
             idUsuario = null;
 
         } finally {
 
-            // LIMPEZA DE SEGURANCA
+            // LIMPEZA DE SEGURANCA: executa MESMO após falha de assert,
+            // removendo da base tudo que o teste criou (ordem inversa de
+            // dependência: agendamento → cliente → usuários).
+            // Aqui o finally demonstra seu propósito real no projeto.
             if (idAgendamento != null) {
-                agendamentoDAO.excluir(idAgendamento);
+                agendamentoDAO.excluir(idAgendamento, idUsuario);
             }
 
-            if (idCliente != null) {
-                clienteDAO.excluir(idCliente);
+            if (idCliente != null && idUsuario != null) {
+                clienteDAO.excluir(idCliente, idUsuario);
+            }
+
+            if (idOutroUsuario != null) {
+                usuarioDAO.excluir(idOutroUsuario);
             }
 
             if (idUsuario != null) {
