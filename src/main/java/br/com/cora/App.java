@@ -25,8 +25,8 @@ public class App {
             }
 
         } catch (Exception e) {
-            // catch genérico (Exception) de propósito: aqui o objetivo é apenas
-            // reportar QUALQUER falha sem encerrar o programa com stack cruel.
+            // catch generico (Exception) de proposito: aqui o objetivo e apenas
+            // reportar QUALQUER falha sem encerrar o programa com erro bruto.
             System.out.println("Erro na conexao:");
             e.printStackTrace();
         }
