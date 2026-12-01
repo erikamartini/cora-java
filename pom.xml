@@ -63,7 +63,7 @@
                 <version>3.13.0</version>
             </plugin>
 
-            <!-- ExecuÃ§Ã£o JavaFX -->
+            <!-- Execução JavaFX -->
             <plugin>
                 <groupId>org.openjfx</groupId>
                 <artifactId>javafx-maven-plugin</artifactId>

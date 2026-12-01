@@ -35,8 +35,9 @@ import static org.junit.Assert.*;
  * 8. O banco REJEITA (SQLException, SQLState 23503) agendar um cliente de outro
  *    usuário — prova da FK composta;
  * 9. Isolamento em agendamentos (ver/alterar/excluir);
- * 10. Proprietário atualiza e exclui agendamento, cliente e usuários;
- * 11. finally: limpeza garantida — mesmo que um assert falhe no meio, os
+ * 10. Proprietário atualiza e exclui o agendamento;
+ * 11. Proprietário exclui cliente e usuários;
+ * 12. finally: limpeza garantida — mesmo que um assert falhe no meio, os
  *     registros de teste são removidos do banco (não suja dados de teste).
  * <p>
  * JUnit 4 (org.junit.Test + Assert.*). E-mails usam nanoTime como sufixo para
@@ -249,7 +250,7 @@ public class CrudIntegracaoTest {
                     e.getSQLState()
                 );
             }
-            // 8. TESTAR ISOLAMENTO ENTRE USUARIOS
+            // 9. TESTAR ISOLAMENTO DE AGENDAMENTOS ENTRE USUARIOS
             List<Agendamento> agendamentosDoOutroUsuario =
                 agendamentoDAO.listarPorUsuario(idOutroUsuario);
 
@@ -284,7 +285,7 @@ public class CrudIntegracaoTest {
                 agendamentoDAO.excluir(idAgendamento, idOutroUsuario)
             );
 
-            // 9. ATUALIZAR AGENDAMENTO PELO PROPRIETARIO
+            // 10. ATUALIZAR AGENDAMENTO PELO PROPRIETARIO
             Agendamento agendamentoAtualizado = new Agendamento(
                 idAgendamento,
                 LocalDate.now().plusDays(12),
@@ -310,17 +311,17 @@ public class CrudIntegracaoTest {
                 agendamentoConsultado.getDescricao()
             );
 
-            // 9. EXCLUIR AGENDAMENTO
+            // 11. EXCLUIR AGENDAMENTO
             assertTrue(agendamentoDAO.excluir(idAgendamento, idUsuario));
             assertFalse(agendamentoDAO.excluir(idAgendamento, idUsuario));
             idAgendamento = null;
 
-            // 10. EXCLUIR CLIENTE PELO PROPRIETARIO
+            // 12. EXCLUIR CLIENTE PELO PROPRIETARIO
             assertTrue(clienteDAO.excluir(idCliente, idUsuario));
             assertFalse(clienteDAO.excluir(idCliente, idUsuario));
             idCliente = null;
 
-            // 11. EXCLUIR USUARIOS
+            // 13. EXCLUIR USUARIOS
             assertTrue(usuarioDAO.excluir(idOutroUsuario));
             assertFalse(usuarioDAO.excluir(idOutroUsuario));
             idOutroUsuario = null;

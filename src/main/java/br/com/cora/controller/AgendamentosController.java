@@ -251,11 +251,11 @@ public class AgendamentosController {
 
         LocalTime horario;
 
-        // LocalTime.parse lança DateTimeParseException (checked não — é do
-        // java.time, uma Exception verificada? Não: DateTimeParseException é
-        // filha de DateTimeException, que é RuntimeException — UNCHECKED).
-        // Por isso o catch aqui é opcional mas proposital: um horário digitado
-        // errado é fluxo esperado, não excepcional.
+        // LocalTime.parse lança DateTimeParseException. Ela é UNCHECKED
+        // (RuntimeException): é filha de DateTimeException, que herda de
+        // RuntimeException — por isso o compilador NÃO obriga o try/catch.
+        // O catch aqui é opcional mas proposital: horário digitado errado é
+        // fluxo esperado do usuário, não situação excepcional.
         try {
             horario = LocalTime.parse(
                 campoHorario.getText().trim(),
@@ -349,14 +349,14 @@ public class AgendamentosController {
      * → Optional<ButtonType>). Mesmo padrão do ClientesController.excluir().
      */
     @FXML
-private void excluir() {
+    private void excluir() {
 
-    if (usuario == null || usuario.getIdUsuario() == null) {
-        mostrarMensagem("Usuário não identificado.");
-        return;
-    }
+        if (usuario == null || usuario.getIdUsuario() == null) {
+            mostrarMensagem("Usuário não identificado.");
+            return;
+        }
 
-    Agendamento selecionado =
+        Agendamento selecionado =
             tabelaAgendamentos.getSelectionModel().getSelectedItem();
 
         if (selecionado == null) {
